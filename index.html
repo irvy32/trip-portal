@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的重機旅程</title>
+<meta name="theme-color" content="#e8590c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="重機旅程">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#f6f3ee; --card:#ffffff; --text:#2b2118; --sub:#7a6b5d; --line:#e5ddd3;
+  --shadow:0 2px 10px rgba(60,40,20,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1c1814; --card:#2a241e; --text:#f1e9df; --sub:#b3a595; --line:#3b332b;
+    --shadow:0 2px 10px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1c1814; --card:#2a241e; --text:#f1e9df; --sub:#b3a595; --line:#3b332b;
+  --shadow:0 2px 10px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:18px; line-height:1.5;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+.wrap{max-width:880px;margin:0 auto}
+.top{display:flex;justify-content:flex-end;margin-bottom:8px}
+.theme{
+  min-height:48px;padding:0 18px;border-radius:24px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-size:17px;font-weight:600;
+  font-family:inherit;cursor:pointer;box-shadow:var(--shadow);
+}
+h1{font-size:30px;margin:12px 0 4px;letter-spacing:.5px}
+.lead{margin:0 0 22px;color:var(--sub);font-size:17px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:720px){ .grid{grid-template-columns:1fr 1fr} }
+.card{
+  --accent:#e8590c;
+  display:flex;flex-direction:column;gap:10px;
+  min-height:190px;padding:22px 22px 20px;border-radius:22px;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+  text-decoration:none;color:var(--text);position:relative;overflow:hidden;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--accent);
+}
+.card:active{transform:scale(.985)}
+@media (hover:hover){ .card:hover{transform:translateY(-2px)} }
+.step{
+  align-self:flex-start;font-size:15px;font-weight:700;color:#fff;background:var(--accent);
+  padding:2px 12px;border-radius:999px;
+}
+.row{display:flex;align-items:center;gap:14px}
+.ico{
+  width:60px;height:60px;border-radius:18px;flex:none;display:grid;place-items:center;
+  font-size:32px;background:color-mix(in srgb,var(--accent) 16%,transparent);
+}
+.name{font-size:24px;font-weight:800;line-height:1.25}
+.desc{color:var(--sub);font-size:17px;margin:0}
+.go{
+  margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:56px;border-radius:16px;background:var(--accent);color:#fff;
+  font-size:19px;font-weight:700;
+}
+.card.off{opacity:.55;pointer-events:none}
+.foot{margin-top:26px;text-align:center;color:var(--sub);font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button class="theme" id="themeBtn" type="button">🌓 自動</button></div>
+  <h1>🏍️ 我的重機旅程</h1>
+  <p class="lead">出發前排路線，騎完後整理紀錄。</p>
+  <div class="grid" id="grid"></div>
+  <div class="foot">點卡片會直接開啟該工具；工具內的「← 入口」可回到這裡。</div>
+</div>
+
+<script>
+/* ============================================================
+   ★ 要新增或修改工具，只改這一區 ★
+   每個工具一段：step 步驟標籤、icon 圖示、name 名稱、desc 說明、
+   url 網址、color 主色、account（選填，見說明）、enabled（false 會變灰）
+   account：手機登入多個 Google 帳號、行後程式顯示「無權存取」時，
+            填入「該帳號是第幾個登入的」（第一個填 0，第二個填 1…）；平常留 null。
+   ============================================================ */
+var TOOLS = [
+  {
+    step: "① 出發前",
+    icon: "🗺️",
+    name: "行前規劃",
+    desc: "排路線、算時間與距離，產生行程計畫。",
+    url: "https://irvy32.github.io/route-planner/",
+    color: "#4f6d7a",
+    enabled: true
+  },
+  {
+    step: "② 騎完後",
+    icon: "🎞️",
+    name: "行後紀錄",
+    desc: "照片、語音、神盾里程、影片統計，整理並匯出。",
+    url: "https://script.google.com/macros/s/AKfycbzmhbwDhw6HIeZzwBKt463XY2KB_5m1BPj02Kgh-z0lWmfkvTc9xuxogKLMypgcQW9IAw/exec",
+    color: "#e8590c",
+    account: null,
+    enabled: true
+  }
+];
+/* ============================================================ */
+
+function toolUrl(t){
+  var u = t.url;
+  if (t.account !== undefined && t.account !== null && u.indexOf("script.google.com/macros/") > -1){
+    u = u.replace("script.google.com/macros/", "script.google.com/macros/u/" + t.account + "/");
+  }
+  return u;
+}
+
+(function render(){
+  var g = document.getElementById("grid"), html = "";
+  TOOLS.forEach(function(t){
+    html += '<a class="card' + (t.enabled === false ? ' off' : '') + '" style="--accent:' + t.color + '"'
+         + ' href="' + toolUrl(t) + '">'
+         + (t.step ? '<span class="step">' + t.step + '</span>' : '')
+         + '<div class="row"><div class="ico">' + t.icon + '</div><div class="name">' + t.name + '</div></div>'
+         + '<p class="desc">' + t.desc + '</p>'
+         + '<div class="go">開啟 →</div></a>';
+  });
+  g.innerHTML = html;
+})();
+
+/* 主題：自動 → 白天 → 夜間 */
+(function(){
+  var KEY = "portalTheme", modes = ["auto","light","dark"],
+      label = {auto:"🌓 自動", light:"☀️ 白天", dark:"🌙 夜間"},
+      btn = document.getElementById("themeBtn"), cur = "auto";
+  try { cur = localStorage.getItem(KEY) || "auto"; } catch(e){}
+  if (modes.indexOf(cur) < 0) cur = "auto";
+  function apply(){
+    if (cur === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", cur);
+    btn.textContent = label[cur];
+  }
+  btn.addEventListener("click", function(){
+    cur = modes[(modes.indexOf(cur)+1) % 3];
+    try { localStorage.setItem(KEY, cur); } catch(e){}
+    apply();
+  });
+  apply();
+})();
+</script>
+</body>
+</html>
